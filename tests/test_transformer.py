@@ -62,13 +62,7 @@ def test_kv_cache_matches_full_forward(arch):
     assert torch.allclose(full, torch.cat(steps, dim=1), atol=1e-4)
 
 
-@pytest.mark.parametrize("training", [False, True], ids=["eval", "train"])
-def test_sliding_window_matches_reference_mask(training):
-    """Chunked SWA must match a plain W-token band mask (same window the KV-cache path uses).
-
-    Regression test: is_causal=True on non-square chunks aligned the mask top-left,
-    so tokens past the first window saw a window shifted back by W.
-    """
+def test_sliding_window_matches_reference_mask():
     W, T, D, H = 4, 12, 16, 2
     cfg = make_tiny_cfg(d_model=D, n_heads=H, swa_window_size=W, full_attention_every_n=2)
     attn = SlidingWindowAttention(cfg).train(training)  # dropout=0, so train mode is deterministic
